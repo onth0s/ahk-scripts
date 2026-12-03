@@ -84,7 +84,7 @@ A hardware button grid communicates over serial (`CreateFile` on `\\.\COM5`,
 
 - **L1_K_01** — Sublime Text
 - **L1_K_03** — Krita, or double-tap to paste into BeeRef (`--paste`)
-- **L1_K_04** — Blender (auto-imports `.glb`/`.gltf`/`.obj` if copied in clipboard)
+- **L1_K_04** - Blender (auto-imports `.glb`/`.gltf`/`.obj`/`.usdz`/`.fbx` if copied in clipboard)
 - **L1_K_06** — Telegram Desktop
 - **L1_K_11** — Open opencode in Windows Terminal at the clipboard path
   (supports `file:///`, quotes, and `~/` paths)

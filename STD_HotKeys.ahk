@@ -338,7 +338,7 @@ DispatchMacro(cmd) {
 
         case "L1_K_04":
             GetClipboardPath(&raw)
-            if (raw && RegExMatch(raw, 'i)\.(glb|gltf|obj)$', &m) && FileExist(raw)) {
+            if (raw && RegExMatch(raw, 'i)\.(glb|gltf|obj|usdz|fbx)$', &m) && FileExist(raw)) {
                 scriptPath := A_ScriptDir . "\src\blender_import.py"
                 Notify("Opening " raw " in Blender...")
                 LaunchAndFocus(APP_BLENDER, '--python "' scriptPath '" -- "' raw '"')
