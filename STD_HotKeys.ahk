@@ -28,7 +28,8 @@ BaudRate := 9600
 DIR_DOWNLOADS := "C:\Users\Leonardo\Downloads"
 APP_SUBLIME   := 'C:\Program Files\Sublime Text\sublime.exe'
 APP_KRITA     := 'C:\Program Files\Krita (x64)\bin\krita.exe'
-APP_BLENDER   := 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+BLENDER_ROOT := EnvGet("ProgramFiles") . "\Blender Foundation"
+APP_BLENDER  := ResolveBlenderPath()
 APP_TELEGRAM  := 'C:\Users\Leonardo\AppData\Roaming\Telegram Desktop\Telegram.exe'
 APP_BEEREF    := 'C:\Users\Leonardo\001\00__DEV\BeeRef\.venv\Scripts\beeref.exe'
 APP_WT        := EnvGet("LOCALAPPDATA") . "\Microsoft\WindowsApps\wt.exe"
@@ -172,6 +173,29 @@ ExpandTilde(path) {
     if RegExMatch(path, '^~[\\/]')
         return StrReplace(EnvGet("USERPROFILE") . SubStr(path, 2), "/", "\")
     return path
+}
+
+; Resolve the newest release-style Blender install under BLENDER_ROOT.
+; Runs once during startup via APP_BLENDER, so the directory scan is cached.
+ResolveBlenderPath() {
+    if !DirExist(BLENDER_ROOT)
+        return ""
+
+    entries := ""
+    loop Files, BLENDER_ROOT . "\Blender *", "D" {
+        exe := A_LoopFileFullPath . "\blender.exe"
+        if !FileExist(exe)
+            continue
+        if !RegExMatch(A_LoopFileName, 'i)^Blender\s+(\d+)\.(\d+)\s*$', &m)
+            continue
+        entries .= Format("{1:05d}.{2:05d}`t", Integer(m[1]), Integer(m[2])) . exe . "`n"
+    }
+
+    if entries = ""
+        return ""
+
+    top := StrSplit(Sort(entries, "R"), "`n")[1]
+    return StrSplit(top, "`t")[2]
 }
 
 ; Extract and sanitize a file or directory path from the clipboard.
@@ -337,6 +361,10 @@ DispatchMacro(cmd) {
             }
 
         case "L1_K_04":
+            if !APP_BLENDER {
+                Notify("Blender not found in " BLENDER_ROOT)
+                return
+            }
             GetClipboardPath(&raw)
             if (raw && RegExMatch(raw, 'i)\.(glb|gltf|obj|usdz|fbx)$', &m) && FileExist(raw)) {
                 scriptPath := A_ScriptDir . "\src\blender_import.py"

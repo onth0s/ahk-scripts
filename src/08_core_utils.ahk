@@ -86,6 +86,29 @@ ExpandTilde(path) {
     return path
 }
 
+; Resolve the newest release-style Blender install under BLENDER_ROOT.
+; Runs once during startup via APP_BLENDER, so the directory scan is cached.
+ResolveBlenderPath() {
+    if !DirExist(BLENDER_ROOT)
+        return ""
+
+    entries := ""
+    loop Files, BLENDER_ROOT . "\Blender *", "D" {
+        exe := A_LoopFileFullPath . "\blender.exe"
+        if !FileExist(exe)
+            continue
+        if !RegExMatch(A_LoopFileName, 'i)^Blender\s+(\d+)\.(\d+)\s*$', &m)
+            continue
+        entries .= Format("{1:05d}.{2:05d}`t", Integer(m[1]), Integer(m[2])) . exe . "`n"
+    }
+
+    if entries = ""
+        return ""
+
+    top := StrSplit(Sort(entries, "R"), "`n")[1]
+    return StrSplit(top, "`t")[2]
+}
+
 ; Extract and sanitize a file or directory path from the clipboard.
 ; Strips leading/trailing whitespace, quotes, file:/// scheme, expands tildes,
 ; and normalizes slashes to Windows backslashes.

@@ -27,6 +27,10 @@ DispatchMacro(cmd) {
             }
 
         case "L1_K_04":
+            if !APP_BLENDER {
+                Notify("Blender not found in " BLENDER_ROOT)
+                return
+            }
             GetClipboardPath(&raw)
             if (raw && RegExMatch(raw, 'i)\.(glb|gltf|obj|usdz|fbx)$', &m) && FileExist(raw)) {
                 scriptPath := A_ScriptDir . "\src\blender_import.py"
