@@ -11,8 +11,8 @@ secondary keyboard is connected.
 - A serial device on a configurable COM port (default `COM5`, `9600` baud) if you
   use the serial button grid
 - The **Interception driver** + the vendored AutoHotInterception library (in
-  `lib/numpad_grid/`) if you use the numpad grid. Install the driver via AHI's
-  `InterceptionInstall.gif` once.
+  `lib/numpad_grid/`) if you use the numpad grid. Install the driver once from
+  upstream AHI / Interception (not bundled here).
 
 ## Install & run
 
@@ -47,9 +47,9 @@ in filename order by `python merge.py`. After editing a splice, reload with
 | `Ctrl+Alt+Win+p`       | Open the `src/` splices folder                      |
 | `Ctrl+Win+T`           | Launch Windows Terminal                             |
 | `Ctrl+Alt+Win+←/→`     | Previous / next media track                         |
-| `Ctrl+Alt+Win+↑/↓`     | Volume up / down by 1 (with notification)           |
+| `Ctrl+Alt+Win+↑/↓`     | Volume up / down by 1 (notification suppressed in Overwatch) |
 | `#^!Shift` (all combos)| Block Office/M365 global intercept                  |
-| `Ctrl+Alt+Shift+Win+.` | Show active window info (title, class, proc, pos, size) |
+| `Ctrl+Alt+Shift+Win+.` | Show active window info (title, class, proc, ID, pos, size) |
 
 ## Window management
 
@@ -79,12 +79,12 @@ in filename order by `python merge.py`. After editing a splice, reload with
 ## Button grid (serial)
 
 A hardware button grid communicates over serial (`CreateFile` on `\\.\COM5`,
-`9600` baud, non-blocking reads polled every 30 ms). Commands arrive as lines like
-`L1_K_01` and are dispatched in `DispatchMacro`:
+`9600` baud, non-blocking reads polled every 30 ms after a 2 s boot delay).
+Commands arrive as lines like `L1_K_01` and are dispatched in `DispatchMacro`:
 
 - **L1_K_01** — Sublime Text
-- **L1_K_03** — Krita, or double-tap to paste into BeeRef (`--paste`)
-- **L1_K_04** - Blender (auto-imports `.glb`/`.gltf`/`.obj`/`.usdz`/`.fbx` if copied in clipboard)
+- **L1_K_03** — Krita; if already running, double-tap to paste into BeeRef (`--paste`)
+- **L1_K_04** — Blender (auto-imports `.glb`/`.gltf`/`.obj`/`.usdz`/`.fbx` if copied in clipboard)
 - **L1_K_06** — Telegram Desktop
 - **L1_K_11** — Open opencode in Windows Terminal at the clipboard path
   (supports `file:///`, quotes, and `~/` paths)

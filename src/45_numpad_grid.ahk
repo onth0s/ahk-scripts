@@ -72,8 +72,8 @@ if MiniGridAHI {
         SessionLockCallbacks.Push((*) => MiniGridSyncState())
         ; Listen for USB plug/unplug events
         OnMessage(0x0219, OnMiniGridDeviceChange)
-        ; Background safety poll (every 5 seconds)
-        SetTimer CheckMiniGridSecondary, 5000
+        ; Background safety poll
+        SetTimer CheckMiniGridSecondary, NUMGRID_POLL_MS
         MiniGridSyncState()   ; initial sync
     }
 }
