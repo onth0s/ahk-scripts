@@ -140,7 +140,10 @@ Tunable values live in `src/05_config.ahk`:
 - `APP_*` / `DIR_*` — external application and directory paths
 - `OPACITY_HIGH` / `OPACITY_LOW` — terminal opacity cycle levels
 - `TERMINAL_*`, `TASKMANAGER_*`, `EDGE_*`, `SETTINGS_*`, `DIMMER_*` — window geometry
-- `NUMGRID_*` — numpad grid VID/PID, default keyboard handles, and poll interval
+- `NUMGRID_*` — numpad grid enable flag (`NUMGRID_ENABLED`), VID/PID, default keyboard handles, and poll interval
+
+Run `.\numpad_toggle.ps1` to flip `NUMGRID_ENABLED` (`true` ↔ `false`) and reload
+via `upkey`.
 
 ## Known gotchas
 

@@ -59,6 +59,7 @@ DIMMER_X := 7
 DIMMER_Y := 709
 
 ; Numpad grid (AutoHotInterception)
+NUMGRID_ENABLED       := true
 NUMGRID_SECONDARY_VID := 0x248A
 NUMGRID_SECONDARY_PID := 0x8367
 ; Default keyboard: ACPI embedded keyboard. Resolved by handle (ids can shift

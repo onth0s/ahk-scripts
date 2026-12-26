@@ -42,11 +42,16 @@ MiniGridIds        := []         ; resolved AHI ids for the default keyboard
 ; ═══ INIT ═════════════════════════════════════════════════════════════════════
 ; ═══════════════════════════════════════════════════════════════════════════════
 
-try {
-    MiniGridAHI := AutoHotInterception()
-} catch as err {
-    MiniGridAHI := 0
-    Notify("AutoHotInterception unavailable — numpad grid disabled (" err.Message ")", 3000)
+MiniGridAHI := 0
+if !NUMGRID_ENABLED {
+    ; Disabled via NUMGRID_ENABLED in src/05_config.ahk
+} else {
+    try {
+        MiniGridAHI := AutoHotInterception()
+    } catch as err {
+        MiniGridAHI := 0
+        Notify("AutoHotInterception unavailable — numpad grid disabled (" err.Message ")", 3000)
+    }
 }
 
 if MiniGridAHI {
