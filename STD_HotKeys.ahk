@@ -108,15 +108,37 @@ Notify(msg, durationMs := 2000) {
 SessionLocked := false
 SessionLockCallbacks := []
 
+IsSessionLockedNow() {
+    ; Check the actual input desktop first: on Win+L / secure logon / UAC,
+    ; OpenInputDesktop either fails or returns a desktop other than "Default".
+    ; Unlike !WinExist("A"), this does NOT false-positive right after reboot
+    ; when no app window has focus yet.
+    hDesk := DllCall("user32.dll\OpenInputDesktop", "UInt", 0, "Int", 0, "UInt", 0x0100, "Ptr")
+    if !hDesk
+        return true
+    buf := Buffer(512, 0)
+    needed := 0
+    ok := DllCall("user32.dll\GetUserObjectInformationW", "Ptr", hDesk, "Int", 2, "Ptr", buf.Ptr, "UInt", buf.Size, "UInt*", &needed)
+    DllCall("user32.dll\CloseDesktop", "Ptr", hDesk)
+    if (!ok || StrGet(buf.Ptr, "UTF-16") != "Default")
+        return true
+
+    try {
+        hwnd := WinExist("A")
+        return hwnd ? (WinGetProcessName("ahk_id " hwnd) = "LockApp.exe") : false
+    } catch {
+        return false
+    }
+}
+
 RegisterSessionMonitor() {
     global SessionLocked
     if !DllCall("wtsapi32.dll\WTSRegisterSessionNotificationEx"
         , "Ptr", 0, "Ptr", A_ScriptHwnd, "UInt", 1)   ; NOTIFY_FOR_ALL_SESSIONS
         return false
     OnMessage(0x02B1, WM_WTSSESSION_CHANGE)
-    ; Sync in case the script started while already locked: foreground is
-    ; LockApp.exe during the lock curtain; no active window on secure logon.
-    SessionLocked := !WinExist("A") || (WinGetProcessName("A") = "LockApp.exe")
+    ; Sync in case the script started while already locked.
+    SessionLocked := IsSessionLockedNow()
     return true
 }
 
@@ -625,6 +647,8 @@ MiniGridSyncState() {
     global MiniGridAHI, MiniGridArmed, MiniGridSubscribed, SessionLocked
     if !MiniGridAHI
         return
+    if SessionLocked && !IsSessionLockedNow()
+        SessionLocked := false
     shouldBeActive := !SessionLocked && MiniGridSecondaryPresent()
     if shouldBeActive && !MiniGridSubscribed {
         if MiniGridSubscribe() {

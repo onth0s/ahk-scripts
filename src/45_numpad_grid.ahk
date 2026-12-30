@@ -101,6 +101,8 @@ MiniGridSyncState() {
     global MiniGridAHI, MiniGridArmed, MiniGridSubscribed, SessionLocked
     if !MiniGridAHI
         return
+    if SessionLocked && !IsSessionLockedNow()
+        SessionLocked := false
     shouldBeActive := !SessionLocked && MiniGridSecondaryPresent()
     if shouldBeActive && !MiniGridSubscribed {
         if MiniGridSubscribe() {
